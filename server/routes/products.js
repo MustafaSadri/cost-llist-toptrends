@@ -11,13 +11,14 @@ productsRouter.use(requireAuth);
 
 const canSeeDeleted = (user) => user.role !== 'viewer';
 
-/** Main search. Always returns CARGO and CONTAINER as separate groups. */
+/**
+ * Main search. category=ALL returns one combined newest-first list (every row keeps its own
+ * CARGO/CONTAINER label); CARGO or CONTAINER returns only that tab.
+ */
 productsRouter.get('/products', ah(async (req, res) => {
   const f = filterSchema.parse(req.query);
   if (!canSeeDeleted(req.user)) f.status = 'active';
-  const groups = {};
-  for (const category of categoriesFor(f)) groups[category] = await searchCategory(f, category);
-  res.json({ groups });
+  res.json({ groups: { [f.category]: await searchCategory(f, f.category) } });
 }));
 
 /** Autocomplete suggestions (fast, small). */

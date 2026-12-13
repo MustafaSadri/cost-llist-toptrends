@@ -61,12 +61,17 @@ export function toProductDto(r) {
 const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 /**
- * Builds the WHERE clause for one category. `fuzzy` switches the text match from
- * "contains every word" to trigram similarity (used automatically when nothing matches).
+ * Builds the WHERE clause for one category, or for both when category = 'ALL' (each row keeps
+ * its own category: records are listed together, never merged). `fuzzy` switches the text
+ * match from "contains every word" to trigram similarity (used when nothing matches).
  */
 function buildWhere(f, category, fuzzy) {
-  const params = [category];
-  const where = ['p.category = $1'];
+  const params = [];
+  const where = ['TRUE'];
+  if (category !== 'ALL') {
+    params.push(category);
+    where.push('p.category = $1');
+  }
   const add = (sql, value) => {
     params.push(value);
     where.push(sql.replace('?', `$${params.length}`));
@@ -112,7 +117,7 @@ function buildOrder(f, q, params, fuzzy) {
   return `${SORT_COLUMNS[sort]} ${dir} NULLS LAST, p.name_key ASC`;
 }
 
-/** Search one category. Returns { items, total, page, pageSize, fuzzy }. */
+/** Search one category ('CARGO' / 'CONTAINER') or both mixed ('ALL'). Returns { items, total, page, pageSize, fuzzy }. */
 export async function searchCategory(f, category, { limit, offset, withHistoryCount = true } = {}) {
   const pageSize = limit ?? f.pageSize;
   const off = offset ?? (f.page - 1) * f.pageSize;

@@ -23,6 +23,8 @@ const SORTS = [
 ];
 const DEFAULT_DIR = { name: 'asc', rate: 'asc', dollar: 'asc', rmb: 'asc', date: 'desc', changed: 'desc', relevance: 'asc' };
 const PAGE_SIZE = 25;
+const PAGE_PARAM = { ALL: 'page', CARGO: 'cargoPage', CONTAINER: 'containerPage' };
+
 
 function RangeInputs({ label, minKey, maxKey, values, set, step = 'any' }) {
   return (
@@ -59,16 +61,16 @@ export default function SearchPage() {
         if (v === '' || v === null || v === undefined) next.delete(k);
         else next.set(k, v);
       }
-      if (resetPages) { next.delete('cargoPage'); next.delete('containerPage'); }
+      if (resetPages) Object.values(PAGE_PARAM).forEach((k) => next.delete(k));
       return next;
     }, { replace: true });
   }, [setParams]);
 
   const baseQuery = useMemo(() => ({ q, sort, dir, ...filters, pageSize: PAGE_SIZE }), [q, sort, dir, JSON.stringify(filters)]); // eslint-disable-line react-hooks/exhaustive-deps
-  const categories = category === 'ALL' ? ['CARGO', 'CONTAINER'] : [category];
+  const categories = [category]; // 'ALL' = one combined newest-first list
 
   const useCategoryResults = (cat) => {
-    const page = Number(params.get(cat === 'CARGO' ? 'cargoPage' : 'containerPage') || 1);
+    const page = Number(params.get(PAGE_PARAM[cat]) || 1);
     return useQuery({
       queryKey: ['products', cat, baseQuery, page],
       queryFn: ({ signal }) => api(`/products${toQuery({ ...baseQuery, category: cat, page })}`, { signal }),
@@ -77,9 +79,10 @@ export default function SearchPage() {
       staleTime: 20_000,
     });
   };
+  const all = useCategoryResults('ALL');
   const cargo = useCategoryResults('CARGO');
   const container = useCategoryResults('CONTAINER');
-  const results = { CARGO: cargo, CONTAINER: container };
+  const results = { ALL: all, CARGO: cargo, CONTAINER: container };
 
   const onSort = (key) => {
     if (key === sort) update({ dir: dir === DEFAULT_DIR[key] ? (dir === 'asc' ? 'desc' : 'asc') : '' });
@@ -127,7 +130,7 @@ export default function SearchPage() {
             onChange={(v) => update({ category: v === 'ALL' ? '' : v })}
             className="w-full overflow-x-auto sm:w-auto"
             options={[
-              { value: 'ALL', label: 'All', icon: Layers },
+              { value: 'ALL', label: 'All', icon: Layers, count: q || activeFilterCount ? totalFor('ALL') : counts ? counts.CARGO + counts.CONTAINER : undefined },
               { value: 'CARGO', label: 'Cargo', icon: CATEGORY_META.CARGO.icon, count: q || activeFilterCount ? totalFor('CARGO') : counts?.CARGO },
               { value: 'CONTAINER', label: 'Container', icon: CATEGORY_META.CONTAINER.icon, count: q || activeFilterCount ? totalFor('CONTAINER') : counts?.CONTAINER },
             ]}
@@ -199,7 +202,7 @@ export default function SearchPage() {
         )}
       </div>
 
-      <ErrorBox error={cargo.error || container.error} className="mb-4" />
+      <ErrorBox error={all.error || cargo.error || container.error} className="mb-4" />
 
       <div className="space-y-6">
         {categories.map((cat) => (
@@ -213,7 +216,7 @@ export default function SearchPage() {
             query={q}
             onSort={onSort}
             onOpen={(p) => update({ product: String(p.id) }, { resetPages: false })}
-            onPage={(page) => update({ [cat === 'CARGO' ? 'cargoPage' : 'containerPage']: page > 1 ? String(page) : '' }, { resetPages: false })}
+            onPage={(page) => update({ [PAGE_PARAM[cat]]: page > 1 ? String(page) : '' }, { resetPages: false })}
           />
         ))}
       </div>

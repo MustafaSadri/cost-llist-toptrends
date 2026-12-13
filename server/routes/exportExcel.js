@@ -21,7 +21,7 @@ exportRouter.get('/export', requireRole('manager'), ah(async (req, res) => {
   if (req.user.role === 'viewer') f.status = 'active';
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Cost Intelligence';
+  wb.creator = 'Cost List Top Trends';
   wb.created = new Date();
 
   for (const category of categoriesFor(f)) {

@@ -1,7 +1,9 @@
 import clsx from 'clsx';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, History, PackageSearch } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, History, Layers, PackageSearch } from 'lucide-react';
 import { daysSince, fmtDate, fmtInt, priceDisplay } from '../lib/format.js';
-import { Badge, CATEGORY_META, EmptyState, Spinner } from './ui.jsx';
+import { Badge, CATEGORY_META, CategoryBadge, EmptyState, Spinner } from './ui.jsx';
+
+const ALL_META = { label: 'All', icon: Layers, accent: 'border-t-brand-500', soft: 'bg-brand-50', text: 'text-brand-700' };
 
 const COLUMNS = [
   { key: 'name', label: 'Item name', align: 'left' },
@@ -38,7 +40,8 @@ function Freshness({ date }) {
 
 /** One clearly-labelled results panel for a single category. */
 export function ProductTable({ category, result, loading, sort, dir, onSort, onOpen, onPage, query }) {
-  const meta = CATEGORY_META[category];
+  const meta = CATEGORY_META[category] || ALL_META;
+  const mixed = category === 'ALL'; // Cargo + Container listed together: label every row
   const Icon = meta.icon;
   const items = result?.items || [];
   const total = result?.total || 0;
@@ -54,7 +57,7 @@ export function ProductTable({ category, result, loading, sort, dir, onSort, onO
             <Icon className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">{category}</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">{mixed ? 'All items · Cargo + Container' : category}</h2>
             <p className="text-xs text-slate-500">
               {loading && !result ? 'Loading…' : `${fmtInt(total)} item${total === 1 ? '' : 's'}`}
               {result?.fuzzy && <span className="ml-1 text-amber-700">· showing close matches</span>}
@@ -65,7 +68,7 @@ export function ProductTable({ category, result, loading, sort, dir, onSort, onO
       </header>
 
       {!loading && items.length === 0 ? (
-        <EmptyState icon={PackageSearch} title={`No ${meta.label.toLowerCase()} items found`}>
+        <EmptyState icon={PackageSearch} title={mixed ? 'No items found' : `No ${meta.label.toLowerCase()} items found`}>
           {query ? 'Try a shorter search or fewer filters.' : 'Nothing matches the current filters.'}
         </EmptyState>
       ) : (
@@ -84,6 +87,7 @@ export function ProductTable({ category, result, loading, sort, dir, onSort, onO
                     <td className="max-w-md px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Freshness date={p.dateUpdated} />
+                        {mixed && <CategoryBadge category={p.category} />}
                         <span className="truncate text-sm font-medium text-slate-900">{p.name}</span>
                         {p.historyCount > 1 && (
                           <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] text-slate-400" title={`${p.historyCount} price records`}>
@@ -109,7 +113,7 @@ export function ProductTable({ category, result, loading, sort, dir, onSort, onO
               <li key={p.id}>
                 <button type="button" onClick={() => onOpen(p)} className="w-full px-4 py-3 text-left active:bg-slate-50">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-medium text-slate-900">{p.name}</p>
+                    <p className="text-sm font-medium text-slate-900">{mixed && <span className="mr-2 align-middle"><CategoryBadge category={p.category} /></span>}{p.name}</p>
                     {p.isDeleted && <Badge tone="red">Deleted</Badge>}
                   </div>
                   <div className="tabular mt-2 grid grid-cols-3 gap-2 text-xs">

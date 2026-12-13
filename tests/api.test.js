@@ -86,12 +86,20 @@ test('admin creates manager and viewer accounts', async () => {
   assert.equal((await manager.post('/api/auth/login', { email: 'manager@test.local', password: 'ManagerPass1' })).status, 200);
 });
 
-test('search returns CARGO and CONTAINER as separate groups', async () => {
+test('"All" lists Cargo and Container together, each row keeping its own label and price', async () => {
   const r = await viewer.get('/api/products?q=led%20strip');
   assert.equal(r.status, 200);
-  assert.equal(r.data.groups.CARGO.items[0].name, 'LED Strip Light 5m');
-  assert.equal(r.data.groups.CARGO.items[0].rate, 850);
-  assert.equal(r.data.groups.CONTAINER.items[0].rate, 600);
+  const items = r.data.groups.ALL.items;
+  assert.equal(items.length, 2);
+  const cargo = items.find((i) => i.category === 'CARGO');
+  const container = items.find((i) => i.category === 'CONTAINER');
+  assert.equal(cargo.rate, 850);
+  assert.equal(container.rate, 600);
+  assert.notEqual(cargo.id, container.id, 'two separate records, never merged');
+  const all = await viewer.get('/api/products');
+  const dates = all.data.groups.ALL.items.map((i) => i.dateUpdated).filter(Boolean);
+  assert.deepEqual(dates, [...dates].sort().reverse(), 'combined list is newest first');
+  assert.equal(all.data.groups.ALL.total, 9);
   const only = await viewer.get('/api/products?q=led&category=CONTAINER');
   assert.deepEqual(Object.keys(only.data.groups), ['CONTAINER']);
 });

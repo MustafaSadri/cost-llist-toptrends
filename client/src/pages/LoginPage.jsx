@@ -38,7 +38,7 @@ export default function LoginPage() {
         <div className="absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
-          <span className="text-lg font-semibold">Cost Intelligence</span>
+          <span className="text-lg font-semibold">Cost List Top Trends</span>
         </div>
         <div className="relative mt-auto max-w-md">
           <h1 className="text-3xl font-semibold leading-tight tracking-tight">Every product cost, found in a second.</h1>
@@ -54,7 +54,7 @@ export default function LoginPage() {
         <form onSubmit={submit} className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <img src="/favicon.svg" alt="" className="h-9 w-9" />
-            <span className="text-lg font-semibold">Cost Intelligence</span>
+            <span className="text-lg font-semibold">Cost List Top Trends</span>
           </div>
           <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
           <p className="mt-1 text-sm text-slate-500">Use the account your administrator created for you.</p>

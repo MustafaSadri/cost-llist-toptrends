@@ -75,8 +75,8 @@ function Sidebar({ onNavigate }) {
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
         <div className="leading-tight">
-          <p className="text-sm font-semibold text-white">Cost Intelligence</p>
-          <p className="text-[11px] text-slate-400">TopTrend24 cost list</p>
+          <p className="text-sm font-semibold text-white">Cost List Top Trends</p>
+          <p className="text-[11px] text-slate-400">Cargo &amp; Container prices</p>
         </div>
       </div>
       <nav className="space-y-1">

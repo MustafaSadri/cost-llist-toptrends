@@ -35,7 +35,7 @@ async function main() {
   await ensureFirstAdmin();
 
   const app = createApp();
-  const server = app.listen(config.port, () => logger.info(`Cost Intelligence listening on port ${config.port}`));
+  const server = app.listen(config.port, () => logger.info(`Cost List Top Trends listening on port ${config.port}`));
   await startScheduler();
 
   const shutdown = (signal) => {
