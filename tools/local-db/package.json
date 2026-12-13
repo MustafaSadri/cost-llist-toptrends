@@ -1,0 +1,10 @@
+{
+  "name": "cost-intelligence-local-db",
+  "private": true,
+  "type": "module",
+  "description": "Local PostgreSQL for development only. Not used in production.",
+  "dependencies": {
+    "embedded-postgres": "17.5.0-beta.15",
+    "pg": "^8.13.1"
+  }
+}

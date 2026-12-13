@@ -1,0 +1,44 @@
+# Render Blueprint: creates the web app + PostgreSQL database in one step.
+# Render dashboard → New → Blueprint → pick this GitHub repository.
+services:
+  - type: web
+    name: cost-intelligence
+    runtime: node
+    plan: starter            # keeps the app awake 24/7 so the 3-minute sync never stops
+    region: singapore        # change to the region closest to your team
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20.18.1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cost-intelligence-db
+          property: connectionString
+      - key: LOGIN_REQUIRED      # "true" = staff must sign in; "false" = anyone with the link
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SYNC_INTERVAL_MINUTES
+        value: "3"
+      - key: DATE_ORDER
+        value: DMY
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GOOGLE_SHEET_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+
+databases:
+  - name: cost-intelligence-db
+    plan: basic-256mb
+    region: singapore
+    databaseName: cost_intelligence
+    postgresMajorVersion: "16"

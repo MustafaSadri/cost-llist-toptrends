@@ -1,0 +1,13 @@
+node_modules/
+client/dist/
+.env
+.env.*
+!.env.example
+.local-db-data/
+*.log
+# Google service-account keys must NEVER be committed
+*service-account*.json
+credentials*.json
+google-key*.json
+.DS_Store
+Thumbs.db
