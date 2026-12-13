@@ -1,8 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { ArrowRight, Calculator, FileSpreadsheet, GitCompareArrows, History, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, FileSpreadsheet, GitCompareArrows, History, TrendingDown, TrendingUp } from 'lucide-react';
 import { api } from '../lib/api.js';
 
 const HistoryChart = lazy(() => import('./HistoryChart.jsx'));
@@ -120,7 +119,6 @@ export function ProductDrawer({ productId, onClose, onOpenOther }) {
           </dl>
 
           <div className="flex flex-wrap gap-2">
-            <Link to={`/calculator?product=${p.id}`} className="btn-secondary"><Calculator className="h-4 w-4" />Open in cost calculator</Link>
             {data.counterpart && (
               <button type="button" className="btn-ghost" onClick={() => onOpenOther(data.counterpart.id)}>
                 View {data.counterpart.category.toLowerCase()} record <ArrowRight className="h-4 w-4" />

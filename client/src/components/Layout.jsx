@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import {
-  BarChart3, Calculator, ChevronDown, KeyRound, LogOut, Menu, RefreshCw, Search, Settings, Users, X,
+  ChevronDown, History, KeyRound, LogOut, Menu, Search, Users, X,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -11,13 +11,10 @@ import { timeAgo } from '../lib/format.js';
 
 const NAV = [
   { to: '/', label: 'Search', icon: Search, role: 'viewer', end: true },
-  { to: '/calculator', label: 'Cost calculator', icon: Calculator, role: 'viewer' },
-  { to: '/analytics', label: 'Analytics', icon: BarChart3, role: 'manager' },
+  { to: '/changes', label: 'Recent changes', icon: History, role: 'viewer' },
 ];
 const ADMIN_NAV = [
-  { to: '/admin/sync', label: 'Sync status', icon: RefreshCw, role: 'manager' },
   { to: '/admin/users', label: 'Users & roles', icon: Users, role: 'admin', needsLogin: true },
-  { to: '/admin/settings', label: 'Settings', icon: Settings, role: 'admin' },
 ];
 
 export function useSummary() {
@@ -70,7 +67,8 @@ function NavItems({ items, onNavigate }) {
 }
 
 function Sidebar({ onNavigate }) {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
+  const showAdmin = ADMIN_NAV.some((i) => can(i.role) && !(i.needsLogin && user?.guest));
   const { data } = useSummary();
   return (
     <div className="flex h-full flex-col bg-slate-900 px-3 py-4">
@@ -84,7 +82,7 @@ function Sidebar({ onNavigate }) {
       <nav className="space-y-1">
         <NavItems items={NAV} onNavigate={onNavigate} />
       </nav>
-      {can('manager') && (
+      {showAdmin && (
         <>
           <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Administration</p>
           <nav className="space-y-1">

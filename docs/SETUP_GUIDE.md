@@ -82,7 +82,7 @@ Look at the sheet's address bar:
 
 ```
 https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz1234567890/edit#gid=0
-                                       └──────────── this part is the ID ───────────┘
+             └──────────── this part is the ID ───────────┘
 ```
 
 You can use either the ID or the full URL in `GOOGLE_SHEET_ID`.

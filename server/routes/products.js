@@ -22,13 +22,18 @@ productsRouter.get('/products', ah(async (req, res) => {
 
 /** Autocomplete suggestions (fast, small). */
 productsRouter.get('/products/suggest', ah(async (req, res) => {
-  const f = filterSchema.parse({ q: req.query.q, category: req.query.category, pageSize: 6 });
+  // Suggestions are ordered newest DATE UPDATED first, like the main results.
+  const f = filterSchema.parse({ q: req.query.q, category: req.query.category, pageSize: 6, sort: 'date', dir: 'desc' });
   if (!f.q.trim()) return res.json({ suggestions: [] });
   const suggestions = [];
   for (const category of categoriesFor(f)) {
-    const r = await searchCategory(f, category, { limit: f.category === 'ALL' ? 5 : 8, offset: 0, withHistoryCount: false });
-    suggestions.push(...r.items.map((p) => ({ id: p.id, name: p.name, category: p.category, rate: p.rate, dollar: p.dollar, rmb: p.rmb })));
+    const r = await searchCategory(f, category, { limit: f.category === 'ALL' ? 6 : 10, offset: 0, withHistoryCount: false });
+    suggestions.push(...r.items.map((p) => ({
+      id: p.id, name: p.name, category: p.category, rate: p.rate, dollar: p.dollar, rmb: p.rmb, dateUpdated: p.dateUpdated, sheetRow: p.sheetRow,
+    })));
   }
+  // Merge Cargo + Container suggestions into one newest-first list.
+  suggestions.sort((a, b) => (b.dateUpdated || '').localeCompare(a.dateUpdated || '') || (b.sheetRow || 0) - (a.sheetRow || 0));
   res.json({ suggestions });
 }));
 

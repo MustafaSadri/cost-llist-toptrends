@@ -14,13 +14,12 @@ import { useSummary } from '../components/Layout.jsx';
 
 const FILTER_KEYS = ['rateMin', 'rateMax', 'dollarMin', 'dollarMax', 'rmbMin', 'rmbMax', 'dateFrom', 'dateTo', 'changedDays', 'missingPrice', 'status'];
 const SORTS = [
-  { value: 'relevance', label: 'Best match' },
+  { value: 'date', label: 'Date updated' },
   { value: 'name', label: 'Name' },
   { value: 'rate', label: 'Rate' },
   { value: 'dollar', label: 'Dollar' },
   { value: 'rmb', label: 'RMB' },
-  { value: 'date', label: 'Date updated' },
-  { value: 'changed', label: 'Recently changed' },
+  { value: 'relevance', label: 'Best match' },
 ];
 const DEFAULT_DIR = { name: 'asc', rate: 'asc', dollar: 'asc', rmb: 'asc', date: 'desc', changed: 'desc', relevance: 'asc' };
 const PAGE_SIZE = 25;
@@ -47,7 +46,7 @@ export default function SearchPage() {
 
   const q = params.get('q') || '';
   const category = params.get('category') || 'ALL';
-  const sort = params.get('sort') || (q ? 'relevance' : 'name');
+  const sort = params.get('sort') || 'date'; // newest DATE UPDATED first, always by default
   const dir = params.get('dir') || DEFAULT_DIR[sort];
   const productId = params.get('product');
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || '']));
@@ -83,8 +82,8 @@ export default function SearchPage() {
   const results = { CARGO: cargo, CONTAINER: container };
 
   const onSort = (key) => {
-    if (key === sort) update({ dir: dir === 'asc' ? 'desc' : 'asc' });
-    else update({ sort: key, dir: DEFAULT_DIR[key] });
+    if (key === sort) update({ dir: dir === DEFAULT_DIR[key] ? (dir === 'asc' ? 'desc' : 'asc') : '' });
+    else update({ sort: key === 'date' ? '' : key, dir: '' });
   };
 
   const doExport = async () => {
@@ -119,7 +118,7 @@ export default function SearchPage() {
           value={q}
           category={category}
           autoFocus
-          onSubmit={(text) => update({ q: text, sort: text ? params.get('sort') || '' : params.get('sort') === 'relevance' ? '' : params.get('sort') })}
+          onSubmit={(text) => update({ q: text })}
           onPick={(s) => update({ product: String(s.id) }, { resetPages: false })}
         />
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -135,12 +134,12 @@ export default function SearchPage() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="sort">Sort by</label>
-            <select id="sort" className="input h-9 w-auto py-1.5" value={sort} onChange={(e) => update({ sort: e.target.value, dir: DEFAULT_DIR[e.target.value] })}>
+            <select id="sort" className="input h-9 w-auto py-1.5" value={sort} onChange={(e) => update({ sort: e.target.value === 'date' ? '' : e.target.value, dir: '' })}>
               {SORTS.filter((s) => s.value !== 'relevance' || q).map((s) => <option key={s.value} value={s.value}>Sort: {s.label}</option>)}
             </select>
             {sort !== 'relevance' && (
               <button type="button" className="btn-secondary h-9" onClick={() => update({ dir: dir === 'asc' ? 'desc' : 'asc' })} aria-label="Toggle sort direction">
-                {dir === 'asc' ? 'Ascending ↑' : 'Descending ↓'}
+                {sort === 'date' ? (dir === 'desc' ? 'Newest first ↓' : 'Oldest first ↑') : dir === 'asc' ? 'Ascending ↑' : 'Descending ↓'}
               </button>
             )}
             <button type="button" className={clsx('btn-secondary h-9', showFilters && 'border-brand-300 bg-brand-50 text-brand-700')} onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>

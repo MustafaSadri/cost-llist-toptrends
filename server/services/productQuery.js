@@ -8,7 +8,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal(
 export const filterSchema = z.object({
   q: z.string().max(200).optional().default(''),
   category: z.enum(['ALL', 'CARGO', 'CONTAINER']).optional().default('ALL'),
-  sort: z.enum(['relevance', 'name', 'rate', 'dollar', 'rmb', 'date', 'changed']).optional().default('relevance'),
+  sort: z.enum(['relevance', 'name', 'rate', 'dollar', 'rmb', 'date', 'changed']).optional().default('date'),
   dir: z.enum(['asc', 'desc']).optional(),
   rateMin: num, rateMax: num,
   dollarMin: num, dollarMax: num,
@@ -95,7 +95,7 @@ function buildWhere(f, category, fuzzy) {
 }
 
 function buildOrder(f, q, params, fuzzy) {
-  const sort = f.sort === 'relevance' && !q ? 'name' : f.sort;
+  const sort = f.sort === 'relevance' && !q ? 'date' : f.sort;
   if (sort === 'relevance') {
     params.push(q);
     const i = params.length;
@@ -107,6 +107,8 @@ function buildOrder(f, q, params, fuzzy) {
   }
   const defaultDir = ['date', 'changed'].includes(sort) ? 'desc' : 'asc';
   const dir = (f.dir || defaultDir) === 'desc' ? 'DESC' : 'ASC';
+  // Newest first by DATE UPDATED; items with the same (or no) date: the row added last in the sheet first.
+  if (sort === 'date') return `p.date_updated ${dir} NULLS LAST, p.sheet_row ${dir === 'DESC' ? 'DESC' : 'ASC'}, p.name_key ASC`;
   return `${SORT_COLUMNS[sort]} ${dir} NULLS LAST, p.name_key ASC`;
 }
 

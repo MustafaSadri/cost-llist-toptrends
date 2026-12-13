@@ -116,10 +116,36 @@ test('sorting and filters', async () => {
   assert.equal(r.status, 200, 'special characters are safe');
 });
 
-test('autocomplete suggestions', async () => {
+test('autocomplete suggestions are newest first and include the date', async () => {
   const r = await viewer.get('/api/products/suggest?q=wat');
   assert.equal(r.data.suggestions[0].name, 'Water Bottle 1L');
   assert.equal(r.data.suggestions[0].category, 'CONTAINER');
+  assert.equal(r.data.suggestions[0].dateUpdated, '2026-10-20');
+  const all = (await viewer.get('/api/products/suggest?q=e')).data.suggestions;
+  const dates = all.map((s) => s.dateUpdated || '');
+  assert.deepEqual(dates, [...dates].sort().reverse(), 'sorted by date, newest first');
+});
+
+test('results are sorted newest DATE UPDATED first by default (also when searching)', async () => {
+  const r = await viewer.get('/api/products?category=CONTAINER');
+  assert.deepEqual(r.data.groups.CONTAINER.items.map((i) => i.dateUpdated), ['2026-10-21', '2026-10-20', '2026-10-20', '2026-09-07']);
+  const s = await viewer.get('/api/products?category=CARGO&q=i');
+  const d = s.data.groups.CARGO.items.map((i) => i.dateUpdated).filter(Boolean);
+  assert.deepEqual(d, [...d].sort().reverse());
+});
+
+test('recent changes list shows edits made in the sheet', async () => {
+  const { runSync } = await import('../server/sync/syncEngine.js');
+  const cargo = cargoRows();
+  cargo[3] = ['LED Strip Light 5m', 900, 3.3, 23, '1.12.2026'];
+  await runSync({ trigger: 'cli', fetcher: makeFetcher({ CARGO: cargo, CONTAINER: containerRows() }) });
+  const r = await viewer.get('/api/changes');
+  assert.equal(r.status, 200);
+  assert.equal(r.data.items[0].type, 'modified');
+  assert.equal(r.data.items[0].name, 'LED Strip Light 5m');
+  assert.equal(r.data.items[0].before.rate, 850);
+  assert.equal(r.data.items[0].after.rate, 900);
+  assert.equal((await viewer.get('/api/changes?category=CONTAINER')).data.total, 0);
 });
 
 test('product details include history and the same item in the other category', async () => {
@@ -136,21 +162,12 @@ test('product details include history and the same item in the other category', 
 });
 
 test('role permissions are enforced', async () => {
-  assert.equal((await viewer.get('/api/analytics')).status, 403);
   assert.equal((await viewer.get('/api/export?category=ALL')).status, 403);
   assert.equal((await viewer.get('/api/admin/users')).status, 403);
   assert.equal((await viewer.post('/api/admin/sync')).status, 403);
-  assert.equal((await manager.get('/api/analytics')).status, 200);
   assert.equal((await manager.get('/api/admin/sync')).status, 200);
   assert.equal((await manager.post('/api/admin/sync')).status, 403);
   assert.equal((await manager.get('/api/admin/users')).status, 403);
-});
-
-test('analytics dashboard data', async () => {
-  const r = await manager.get('/api/analytics');
-  assert.equal(r.data.totals.CARGO.active, 5);
-  assert.equal(r.data.totals.CONTAINER.active, 4);
-  assert.equal(r.data.crossCategory.count, 2);
 });
 
 test('Excel export has separate CARGO and CONTAINER sheets', async () => {
@@ -187,19 +204,11 @@ test('deactivating a user signs them out immediately', async () => {
   assert.equal((await viewer.post('/api/auth/login', { email: 'viewer@test.local', password: 'ViewerPass1' })).status, 403);
 });
 
-test('calculator settings: everyone reads, only admin writes', async () => {
-  const body = { currencyLabel: 'PKR', usdToLocal: 280, rmbToLocal: 39, defaultDutyPercent: 10, defaultMarginPercent: 15 };
-  assert.equal((await manager.req('PUT', '/api/admin/settings/calculator', body)).status, 403);
-  assert.equal((await admin.req('PUT', '/api/admin/settings/calculator', body)).status, 200);
-  const r = await manager.get('/api/admin/settings/calculator');
-  assert.equal(r.data.settings.usdToLocal, 280);
-});
-
 test('change password signs out other sessions', async () => {
   const other = new Session();
   await other.post('/api/auth/login', { email: 'manager@test.local', password: 'ManagerPass1' });
   const r = await manager.post('/api/auth/change-password', { currentPassword: 'ManagerPass1', newPassword: 'NewManager22' });
   assert.equal(r.status, 200);
-  assert.equal((await manager.get('/api/analytics')).status, 200, 'current device stays signed in');
-  assert.equal((await other.get('/api/analytics')).status, 401, 'other devices are signed out');
+  assert.equal((await manager.get('/api/admin/sync')).status, 200, 'current device stays signed in');
+  assert.equal((await other.get('/api/admin/sync')).status, 401, 'other devices are signed out');
 });

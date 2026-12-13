@@ -11,11 +11,9 @@ import { FullPageSpinner } from './components/ui.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 
-const CalculatorPage = lazy(() => import('./pages/CalculatorPage.jsx'));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
+const ChangesPage = lazy(() => import('./pages/ChangesPage.jsx'));
 const AdminSyncPage = lazy(() => import('./pages/AdminSyncPage.jsx'));
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage.jsx'));
-const AdminSettingsPage = lazy(() => import('./pages/AdminSettingsPage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 
 const queryClient = new QueryClient({
@@ -49,11 +47,9 @@ createRoot(document.getElementById('root')).render(
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireAuth><Layout /></RequireAuth>}>
               <Route index element={page(<SearchPage />)} />
-              <Route path="calculator" element={page(<CalculatorPage />)} />
-              <Route path="analytics" element={page(<AnalyticsPage />, 'manager')} />
+              <Route path="changes" element={page(<ChangesPage />)} />
               <Route path="admin/sync" element={page(<AdminSyncPage />, 'manager')} />
               <Route path="admin/users" element={page(<AdminUsersPage />, 'admin', true)} />
-              <Route path="admin/settings" element={page(<AdminSettingsPage />, 'admin')} />
               <Route path="account" element={page(<AccountPage />, 'viewer', true)} />
               <Route path="*" element={<NotFound />} />
             </Route>

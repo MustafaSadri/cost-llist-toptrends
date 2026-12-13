@@ -34,18 +34,10 @@ test('everyone is signed in automatically as a guest', async () => {
   assert.equal(r.data.user.guest, true);
 });
 
-test('search, analytics and export work without logging in', async () => {
+test('search, recent changes and export work without logging in', async () => {
   assert.equal((await get('/api/products?q=led')).status, 200);
-  assert.equal((await get('/api/analytics')).status, 200);
+  assert.equal((await get('/api/changes')).status, 200);
   assert.equal((await fetch(base + '/api/export?category=ALL')).status, 200);
-});
-
-test('settings can be saved without an account', async () => {
-  const r = await fetch(base + '/api/admin/settings/calculator', {
-    method: 'PUT', headers: H,
-    body: JSON.stringify({ currencyLabel: 'INR', usdToLocal: 87, rmbToLocal: 12, defaultDutyPercent: 0, defaultMarginPercent: 0 }),
-  });
-  assert.equal(r.status, 200);
 });
 
 test('account features are switched off', async () => {

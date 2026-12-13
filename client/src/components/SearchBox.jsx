@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Search, X } from 'lucide-react';
 import { api, toQuery } from '../lib/api.js';
-import { priceDisplay } from '../lib/format.js';
+import { fmtDate, priceDisplay } from '../lib/format.js';
 import { CategoryBadge, Spinner } from './ui.jsx';
 
 function useDebounced(value, ms) {
@@ -133,13 +133,16 @@ export function SearchBox({ value, onSubmit, onPick, category, autoFocus, size =
                 <CategoryBadge category={s.category} />
                 <span className="min-w-0 flex-1 truncate text-slate-800"><Highlight text={s.name} query={debounced} /></span>
                 <span className="tabular hidden shrink-0 text-xs text-slate-500 sm:inline">
-                  {s.rate !== null ? `Rate ${priceDisplay(s.rate)}` : s.dollar !== null ? `$${priceDisplay(s.dollar)}` : s.rmb !== null ? `¥${priceDisplay(s.rmb)}` : ''}
+                  {s.rate !== null ? `Rate ${priceDisplay(s.rate)}` : ''}
+                </span>
+                <span className={clsx('tabular w-24 shrink-0 text-right text-xs font-medium', s.dateUpdated ? 'text-slate-700' : 'text-slate-300')}>
+                  {s.dateUpdated ? fmtDate(s.dateUpdated) : 'no date'}
                 </span>
               </button>
             </li>
           ))}
           <li className="border-t border-slate-100 px-3 pb-1 pt-2 text-[11px] text-slate-400">
-            Enter to see all results · ↑↓ to choose · Esc to close
+            Newest first · Enter to see all results · ↑↓ to choose · Esc to close
           </li>
         </ul>
       )}

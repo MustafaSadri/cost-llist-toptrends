@@ -148,28 +148,3 @@ adminRouter.delete('/users/:id', requireLoginMode, requireRole('admin'), ah(asyn
   await query('DELETE FROM users WHERE id = $1', [id]);
   res.json({ ok: true });
 }));
-
-// ---------- Settings ----------
-
-const calculatorSchema = z.object({
-  currencyLabel: z.string().trim().min(1).max(20),
-  usdToLocal: z.number().min(0).max(1e7),
-  rmbToLocal: z.number().min(0).max(1e7),
-  defaultDutyPercent: z.number().min(0).max(1000),
-  defaultMarginPercent: z.number().min(0).max(1000),
-});
-
-adminRouter.get('/settings/calculator', requireRole('viewer'), ah(async (_req, res) => {
-  const { rows } = await query(`SELECT value, updated_at FROM app_settings WHERE key = 'calculator'`);
-  res.json({ settings: rows[0]?.value || {}, updatedAt: rows[0]?.updated_at || null });
-}));
-
-adminRouter.put('/settings/calculator', requireRole('admin'), ah(async (req, res) => {
-  const value = calculatorSchema.parse(req.body);
-  await query(
-    `INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('calculator', $1, now(), $2)
-     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`,
-    [JSON.stringify(value), req.user.id],
-  );
-  res.json({ settings: value });
-}));

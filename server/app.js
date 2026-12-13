@@ -8,7 +8,7 @@ import helmet from 'helmet';
 import { csrfGuard, loadUser } from './auth/auth.js';
 import { query } from './db/pool.js';
 import { adminRouter } from './routes/admin.js';
-import { analyticsRouter } from './routes/analytics.js';
+import { changesRouter } from './routes/changes.js';
 import { authRouter } from './routes/auth.js';
 import { exportRouter } from './routes/exportExcel.js';
 import { productsRouter } from './routes/products.js';
@@ -56,7 +56,7 @@ export function createApp() {
   api.use('/auth', authRouter);
   api.use('/admin', adminRouter);
   api.use(exportRouter);
-  api.use(analyticsRouter);
+  api.use(changesRouter);
   api.use(productsRouter);
   api.use((_req, _res, next) => next(new HttpError(404, 'Not found.')));
   app.use('/api', api);

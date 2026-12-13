@@ -27,10 +27,6 @@ services:
         value: "3"
       - key: DATE_ORDER
         value: DMY
-      - key: ADMIN_EMAIL
-        sync: false
-      - key: ADMIN_PASSWORD
-        sync: false
       - key: GOOGLE_SHEET_ID
         sync: false
       - key: GOOGLE_SERVICE_ACCOUNT_JSON
